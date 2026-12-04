@@ -4,12 +4,33 @@ type: synthesis
 sources: []
 related: [[mas-mcp-server]], [[allowlist-somente-leitura]], [[automation-scripts-como-ferramentas]], [[chave-api-por-usuario]], [[doc-mcp-server]], [[guia-automation-scripts]]
 created: 2026-10-21
-updated: 2026-11-25
+updated: 2026-12-04
 ---
 
 # Estado do projeto
 
 Ler no início de cada sessão. Atualizar no fim.
+
+## Onde paramos (2026-12-04): VM na Oracle Cloud
+
+- Usuário criou `maximo-agents-prod` na OCI (free tier, ARM): **2 OCPU, 12 GB, 50 GB**,
+  Ubuntu 26.04; aumentar se precisar. Sem homologação. **Serve vários clientes.**
+- Repo clonado por deploy key só de leitura; `uv sync` ok em ARM, 562 testes passam;
+  VM alcança o MCP da Itambé. Detalhes em [[vm-oci]].
+- `.env` na VM; `check_connection` (10 ferramentas) e `analysis backlog` ok com dados
+  reais. Conta em Pay As You Go com alerta; IP público reservado; SSH aberto (decisão
+  do usuário, colegas futuros), compensado com chave por pessoa e fail2ban.
+- **Pendente:** código multi-cliente (tabela em [[vm-oci]]) antes do 2º cliente; LLM
+  real na VM quando houver crédito; portal (usuário ainda não pediu para começar).
+
+## Onde paramos (2026-12-04): teste de consumo de tokens
+
+- Claude Code simulou o LLM no grafo real (37 perguntas, 16 ferramentas, Maximo real).
+  Resultado em [[teste-consumo-tokens]]: ~US$ 0,15/pergunta no Opus 5.5 sem cache,
+  ~US$ 0,03 com cache quente; definições das ferramentas = ~85% da entrada.
+- Usuário da chave do Maximo voltou para PT (BMXAA10147E); corrigido pelo usuário.
+- **Pendente:** decidir prompt caching no gateway e enxugar descrições das
+  ferramentas; com crédito, rodar evals gravando uso real (calibrar a estimativa).
 
 ## Onde paramos (2026-11-25): `laborcode` com designações validado e commitado
 

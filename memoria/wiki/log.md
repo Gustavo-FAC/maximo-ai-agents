@@ -775,3 +775,31 @@ Commitado. Páginas: [[estado-do-projeto]], [[ferramentas-maximo]],
 Usuário: testar com LLM real e com o portal no ar. Conta da Anthropic ainda sem
 crédito; `.env` sem `LLM_PROVIDER`/`LLM_MODEL`. Portal não existe (`api/`, `auth/`,
 `audit/` vazios); usuário pediu para não começar ainda. Páginas: [[estado-do-projeto]].
+
+## [2026-12-04] test | Consumo de tokens e custo (Claude Code como LLM)
+Conta da Anthropic sem crédito (até `count_tokens` dá 400). Usuário pediu para o Claude
+Code simular o LLM: grafo real com modelo roteirizado, 37 perguntas (33 evals + 4 para
+ferramentas sem caso), 16 ferramentas com dados reais. Usuário da chave do Maximo voltou
+para PT (BMXAA10147E) e foi corrigido pelo usuário. Estimativa: 1,29 M tokens de
+entrada, 21 mil de saída; Opus 5.5 US$ 5,59 sem cache (US$ 0,15/pergunta), US$ 1,05
+com cache quente. Prefixo fixo de ~19 mil tokens por pedido (ferramentas ~17,5 mil).
+Páginas: [[teste-consumo-tokens]], [[estado-do-projeto]].
+
+## [2026-12-04] infra | VM de produção na Oracle Cloud (multi-cliente)
+Usuário criou `maximo-agents-prod` no free tier da OCI: 2 OCPU, 12 GB, 50 GB (ARM,
+Ubuntu 26.04); aumentar se precisar. Sem VM de homologação. A VM vai servir vários
+clientes, não só a Itambé. Deploy key só de leitura cadastrada; repo clonado, `uv sync`
+ok, 562 testes passam; VM alcança o MCP da Itambé (405 sem chave). Pendências
+multi-cliente listadas. Páginas: [[vm-oci]], [[estado-do-projeto]].
+
+## [2026-12-04] infra | VM: `.env`, conexão com o Maximo e conta
+`.env` criado na VM (Itambé, sem LLM, `chmod 600`). `check_connection`: 10
+ferramentas; `analysis backlog`: 7165 OS abertas, lidas em 25 s. Conta em Pay As You
+Go com alerta; IP público reservado; SSH aberto para qualquer IP por decisão do usuário
+(colegas futuros), com chave por pessoa e fail2ban. Páginas: [[vm-oci]],
+[[estado-do-projeto]].
+
+## [2026-12-04] infra | VM: SSH conferido e fail2ban
+`sshd -T`: só chave (senha e kbd-interactive desligados, root `prohibit-password`).
+fail2ban instalado com jail `sshd` (backend systemd, 5 erros/10 min = 1 h). Usuário não
+quer login por senha. Páginas: [[vm-oci]].
