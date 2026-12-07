@@ -6,6 +6,7 @@ Catálogo de páginas. Atualizar a cada alteração.
 - [[estado-do-projeto]] – feito, pendente, próximo passo, riscos. **Ler primeiro.**
 - [[vm-oci]] – VM de produção na Oracle Cloud (2 OCPU, 12 GB, 50 GB, ARM), multi-cliente; acesso, cuidados e pendências multi-cliente.
 - [[teste-consumo-tokens]] – tokens e custo em US$ (Claude Code como LLM, 37 perguntas, 16 ferramentas): ~US$ 0,15/pergunta no Opus 5.5 sem cache; definições de ferramentas = ~85% da entrada.
+- [[ferramenta-inspecoes]] – `QUERYINSPECTIONS` (resultados e respostas de inspeção do MAS): evidências, desenho, riscos; instalado e validado via MCP em 2026-12-07 (filtro `inspformnum` ok).
 - [[ferramentas-maximo]] – plano dos automation scripts, o que fica em
   `analysis/` ou no LLM, decisões (histórico, bloco comum, campos `cci_*`,
   `QUERYJOBPLANS`, histórico de status em 2 scripts, site explícito,

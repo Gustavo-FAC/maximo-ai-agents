@@ -158,6 +158,10 @@ Cliente piloto: **Itambé Cimentos**.
   agentes (`DORMANT_TOOLS`). Correção `key_fields` (`pointnum` sempre lido em
   measurement) recolada e conferida em 2026-11-19. Limite 0 → `null`
   (`clear_zero_limits`) **funcionando via MCP** desde 2026-11-23.
+- `QUERYINSPECTIONS` (resultados de inspeção e respostas às perguntas, módulo
+  Inspections) **funcionando via MCP** desde 2026-12-07 (filtro `inspformnum` validado no mesmo dia); fora dos agentes
+  (`DORMANT_TOOLS`). Rotas INSP da Itambé só em teste. Ver
+  `memoria/wiki/synthesis/ferramenta-inspecoes.md`.
 - Perguntas ao consultor (22, priorizadas) em `memoria/wiki/synthesis/perguntas-consultor.md`;
   1 a 14 respondidas em 2026-11-18 (homologação = cópia de produção de ~abr/2026;
   "setor" não existe; designação = mão de obra planejada; medida de emitidas ×

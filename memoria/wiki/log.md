@@ -803,3 +803,31 @@ Go com alerta; IP público reservado; SSH aberto para qualquer IP por decisão d
 `sshd -T`: só chave (senha e kbd-interactive desligados, root `prohibit-password`).
 fail2ban instalado com jail `sshd` (backend systemd, 5 erros/10 min = 1 h). Usuário não
 quer login por senha. Páginas: [[vm-oci]].
+
+## [2026-12-07] query | Viabilidade de ferramenta de inspeções
+Pedido do usuário. Via MCP: `MXAPIINSPFORM`/`MXAPIINSPRESULT` existem; rota INSP N5
+(OS 1633980, PRODUCAO) com filhas por ativo desde 27/11/2026, planos `PTINSP*` sem
+tarefas; OS `CPG` "NÃO CONFORME" como follow-up. Desenho `QUERYINSPECTIONS`, riscos e
+alternativa pelas OS `CPG`. Nada escrito. Páginas: [[ferramenta-inspecoes]],
+[[estado-do-projeto]].
+
+## [2026-12-07] code | Script QUERYINSPECTIONS (resultados e respostas de inspeção)
+Escopo do usuário: resultados dos formulários e respostas às perguntas. Script em
+`maximo_scripts/queryinspections/` (INSPECTIONRESULT; respostas de INSPFIELDRESULT com
+textos de INSPQUESTION/INSPFIELD; nome do INSPECTIONFORM), allowlist (`DORMANT_TOOLS`),
+README, INSTALACAO, schema, testes (587). Não instalado, não commitado. Páginas:
+[[ferramenta-inspecoes]], [[estado-do-projeto]].
+
+## [2026-12-07] test | QUERYINSPECTIONS via MCP
+Instalado pelo usuário. Filtros, `wonums` (rota 1633980), respostas, `action_required`,
+paginação e erros ok; 422 resultados/ano. Não conformidade → `fupobjectid` = OS `CPG`
+"NÃO CONFORME" (ciclo confirmado). Erro: variável `inspformum` (falta `n`) no Maximo,
+filtro por formulário recusado; recriar. Páginas: [[ferramenta-inspecoes]],
+[[estado-do-projeto]].
+
+## [2026-12-07] teste | QUERYINSPECTIONS retestado: variável ainda `inspformum` no MCP, filtro por formulário ignorado; `fields=form_name` dá unknown_field
+
+## [2026-12-07] teste | QUERYINSPECTIONS: filtro `inspformnum` validado via MCP
+Variável recriada pelo usuário. Último ano: 422 resultados sem filtro; `inspformnum=1138`
+→ 5 (RG02 - Regueira), `XYZ999` → 0. Falta Log Level `ERROR` e commit.
+Página: [[estado-do-projeto]], [[ferramenta-inspecoes]].

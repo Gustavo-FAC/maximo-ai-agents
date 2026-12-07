@@ -11,6 +11,38 @@ updated: 2026-12-04
 
 Ler no início de cada sessão. Atualizar no fim.
 
+## Onde paramos (2026-12-07): ferramenta de inspeções (análise)
+
+- Viabilidade de `QUERYINSPECTIONS` em [[ferramenta-inspecoes]]: módulo Inspections
+  existe (`MXAPIINSPFORM`/`MXAPIINSPRESULT`); rotas INSP da PRODUCAO em teste desde
+  27/11/2026 (planos `PTINSP*` sem tarefas) e OS `CPG` "NÃO CONFORME" como follow-up.
+- Escopo do usuário: **resultados dos formulários e respostas às perguntas**. Script
+  `QUERYINSPECTIONS` escrito (16 parâmetros: datas ou `wonums`/`resultnums`, form,
+  status, ativo, location, nome do form, `action_required`, `include_answers`),
+  allowlist em `DORMANT_TOOLS`, README e INSTALACAO, 18 testes novos (587 no total),
+  Ruff ok. **Não instalado, não commitado.**
+- **Instalado e testado via MCP (2026-12-07):** 422 resultados no último ano (83 desde
+  20/11); datas, `date_field=statusdate`, `resultnums`, `wonums` (rota 1633980: 29
+  filhas, 28 PENDENTE, 1 EMAND), `siteid`, `status`, `assetnum`, `location`, `text`
+  (nome do form), paginação, `fields`, `include_answers` e `action_required` ok; erros
+  `required`, `range_too_large`, `invalid_date_field`, `unknown_field` ok. Respostas com
+  pergunta, campo, valor; não conformes com `actionrequired` e `fupobjectid` = **OS `CPG`
+  "NÃO CONFORME: <pergunta>"** (AGENV): ciclo confirmado. Form RG02 traz campos
+  equipe, melhoria?, risco parada/ambiente/acidente?, motivo (texto) e foto.
+- **Erro de instalação:** variável criada como **`inspformum`** (falta `n`); servidor
+  recusa `inspformnum`. Recriar no Maximo como `inspformnum` e testar o filtro.
+  Retestado em 2026-12-07 (2ª vez): MCP ainda expõe `inspformum`; com
+  `inspformum=1138` o script ignora (`filters` vazio, total 83 igual).
+  **Corrigido e validado em 2026-12-07 (3º teste):** MCP expõe `inspformnum`; último ano
+  422 resultados sem filtro, `inspformnum=1138` → 5 (todos RG02 - Regueira, `filters`
+  preenchido), `XYZ999` → 0.
+  `fields=form_name` dá `unknown_field` (nome vem sempre, não é campo): aceitar em
+  silêncio se o LLM pedir.
+- Resultado EMAND (1515, MOI0012) sem respostas: provável preenchimento não
+  sincronizado do Mobile; conferir quando concluir.
+- **Pendente:** Log Level `ERROR`, commitar; decidir se sai de
+  `DORMANT_TOOLS` (só dado de teste até a Itambé usar em produção).
+
 ## Onde paramos (2026-12-04): VM na Oracle Cloud
 
 - Usuário criou `maximo-agents-prod` na OCI (free tier, ARM): **2 OCPU, 12 GB, 50 GB**,
