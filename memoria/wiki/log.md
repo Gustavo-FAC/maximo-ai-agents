@@ -831,3 +831,9 @@ filtro por formulário recusado; recriar. Páginas: [[ferramenta-inspecoes]],
 Variável recriada pelo usuário. Último ano: 422 resultados sem filtro; `inspformnum=1138`
 → 5 (RG02 - Regueira), `XYZ999` → 0. Falta Log Level `ERROR` e commit.
 Página: [[estado-do-projeto]], [[ferramenta-inspecoes]].
+
+## [2026-12-07] query | Inspeções por formulário e MB01 (1102)
+425 resultados / 32 formulários em 2 anos; poucos com respostas. MB01: 34 resultados,
+49 itens não conformes, 42 OS de acompanhamento. `actionrequired` não serve para contar
+não conformidade (cai em campos de acompanhamento); usar Estado = "Não conforme".
+Perguntas de acompanhamento explicam `Mel/Imp/Imi/Prio`. Página: [[ferramenta-inspecoes]].

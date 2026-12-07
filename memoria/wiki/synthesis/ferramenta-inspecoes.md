@@ -75,6 +75,22 @@ e respostas; 16 parâmetros; respostas até 3000 por chamada, perguntas/campos a
 7. Custo: mais uma definição de ferramenta pesa na entrada ([[teste-consumo-tokens]]);
    descrição curta.
 
+## Panorama dos dados (2026-12-07, 2 anos)
+
+- 425 resultados em 32 formulários; só ~10 com respostas. Correias (CT01/03/04/06) e
+  VD01: 245 resultados quase todos `PENDENTE` sem resposta (rotas geradas, não feitas).
+  Rotas de 27/11/2026 (VRT01, VRE01, VT01, RG05...) idem. Formulário 1219 não existe nos
+  resultados (`resultnum` 1219 é do CT03).
+- MB01 (1102): 34 resultados (jul a out/2026, revisões 1 a 11: fase de montagem),
+  12 itens com campo "Estado" (Ok / Não conforme / Não verificado). Não conforme abre
+  perguntas de acompanhamento: equipe, "apenas melhoria?", "causa parada/ambiente/
+  acidente?", "iminente?" → provável origem do `Mel/Imp/Imi/Prio` das OS de checklist.
+  49 itens não conformes, 42 OS de acompanhamento; Iluminação lidera (18, Elétrica).
+- **Contar não conformidade pelo campo Estado = "Não conforme", não por
+  `actionrequired`:** a marca também cai em campos de acompanhamento (ex.: resultado
+  1169, "iminente? = Não" com `actionrequired=true`), o que inflava MB01 para 87.
+  Configuração da opção no formulário a conferir com o consultor.
+
 ## Alternativa barata (sem script novo)
 
 Análise das OS `CPG` pelo `QUERYWORKORDERS` (pergunta = texto após "NÃO CONFORME:").
