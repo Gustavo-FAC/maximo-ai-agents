@@ -10,6 +10,7 @@ from maximo_agents.mcp.allowlist import (
     MAX_ARGUMENT_LENGTH,
     QUERY_ASSET_DOWNTIME,
     QUERY_ASSETS,
+    QUERY_INSPECTIONS,
     QUERY_JOB_PLANS,
     QUERY_MAT_USAGE,
     QUERY_METER_READINGS,
@@ -46,6 +47,7 @@ qmu = load_script("querymatusage", "QUERYMATUSAGE.py")
 qpm = load_script("querypms", "QUERYPMS.py")
 qsr = load_script("querysrs", "QUERYSRS.py")
 qmr = load_script("querymeterreadings", "QUERYMETERREADINGS.py")
+qin = load_script("queryinspections", "QUERYINSPECTIONS.py")
 
 # Descrição própria (allowlist) -> script que ela descreve.
 SPEC_SCRIPTS = [
@@ -59,6 +61,7 @@ SPEC_SCRIPTS = [
     (QUERY_PMS, qpm),
     (QUERY_SRS, qsr),
     (QUERY_METER_READINGS, qmr),
+    (QUERY_INSPECTIONS, qin),
 ]
 SPEC_IDS = [spec.name for spec, _ in SPEC_SCRIPTS]
 
@@ -77,6 +80,7 @@ SPEC_IDS = [spec.name for spec, _ in SPEC_SCRIPTS]
         "script_querypms",
         "script_querysrs",
         "script_querymeterreadings",
+        "script_queryinspections",
     ],
 )
 def test_ferramentas_de_leitura_permitidas(name):

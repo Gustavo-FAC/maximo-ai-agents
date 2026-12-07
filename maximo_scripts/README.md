@@ -41,3 +41,5 @@ Scripts:
   location, plano, frequência, última geração e conclusão.
 - [`querysrs/`](querysrs/README.md) – solicitações de serviço (SR): status, grupo
   proprietário, histórico de status e OS geradas sob pedido.
+- [`queryinspections/`](queryinspections/README.md) – resultados de inspeção (formulários
+  preenchidos) e respostas às perguntas sob pedido (INSPECTIONRESULT, INSPFIELDRESULT).

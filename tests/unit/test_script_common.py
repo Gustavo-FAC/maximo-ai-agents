@@ -32,6 +32,7 @@ def test_scripts_found():
         "QUERYPMS.py",
         "QUERYSRS.py",
         "QUERYMETERREADINGS.py",
+        "QUERYINSPECTIONS.py",
     }
 
 
