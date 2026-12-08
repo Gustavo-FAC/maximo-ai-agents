@@ -1,5 +1,8 @@
 """CLI das análises, para conferir números contra o Maximo.
 
+Sem --tenant/--user: cliente, Maximo e chave do .env (desenvolvimento). Com
+--tenant X --user email: cadastro no banco e chave do gerente no OCI Vault.
+
 uv run python -m maximo_agents.analysis backlog [--client itambe] [--as-of AAAA-MM-DD]
     [--since AAAA-MM-DD] [--json]
 uv run python -m maximo_agents.analysis overdue [--client itambe] [--as-of AAAA-MM-DD]
@@ -26,7 +29,6 @@ import sys
 import time
 
 from maximo_agents.analysis.backlog import backlog_report, format_backlog_text
-from maximo_agents.analysis.config import load_client_config
 from maximo_agents.analysis.fetch import (
     DEFAULT_MAX_RECORDS,
     count_executed_by_age,
@@ -62,7 +64,14 @@ from maximo_agents.analysis.recurrence import (
 from maximo_agents.analysis.reliability import format_reliability_text, reliability_report
 from maximo_agents.analysis.status_time import format_status_time_text, status_time_report
 from maximo_agents.config.settings import get_settings
-from maximo_agents.mcp.session import open_maximo_session
+from maximo_agents.db import DatabaseError
+from maximo_agents.tenancy.context import TenantContext
+from maximo_agents.tenancy.resolve import (
+    TenantAccessError,
+    TenantSetupError,
+    open_tenant_context,
+)
+from maximo_agents.vault import VaultError
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -70,7 +79,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     sub = parser.add_subparsers(dest="analysis", required=True)
 
     def common(command):
-        command.add_argument("--client", default=None, help="Cliente (padrão: TENANT_ID do .env)")
+        command.add_argument(
+            "--client", default=None, help="Regras do cliente no modo .env (padrão: TENANT_ID)"
+        )
+        command.add_argument("--tenant", default=None, help="Cliente cadastrado no banco")
+        command.add_argument("--user", default=None, help="E-mail do gerente (com --tenant)")
         command.add_argument("--as-of", type=datetime.date.fromisoformat, default=None)
         command.add_argument("--max-records", type=int, default=DEFAULT_MAX_RECORDS)
         command.add_argument("--json", action="store_true", help="Relatório em JSON")
@@ -138,12 +151,11 @@ def print_report(args, report, text, records, elapsed, unit="OS") -> None:
         print(f"\n({len(records)} {unit} lidas do Maximo em {elapsed:.0f} s)")
 
 
-async def run_backlog(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_backlog(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     as_of = args.as_of or datetime.date.today()
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         records = await fetch_backlog_work_orders(
             call_tool, config, as_of, since=args.since, max_records=args.max_records
         )
@@ -154,12 +166,11 @@ async def run_backlog(args: argparse.Namespace) -> int:
     return 0
 
 
-async def run_overdue(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_overdue(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     as_of = args.as_of or datetime.date.today()
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         records = await fetch_overdue_candidates(
             call_tool, config, as_of, max_records=args.max_records
         )
@@ -169,9 +180,8 @@ async def run_overdue(args: argparse.Namespace) -> int:
     return 0
 
 
-async def run_issued_executed(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_issued_executed(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     as_of = args.as_of or datetime.date.today()
     if args.month:
         last_month = datetime.date.fromisoformat(f"{args.month}-01")
@@ -179,7 +189,7 @@ async def run_issued_executed(args: argparse.Namespace) -> int:
         last_month = as_of.replace(day=1) - datetime.timedelta(days=1)
     date_from, date_to = issued_period(last_month, args.months, as_of)
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         issued, finished = await fetch_issued_and_finished(
             call_tool, config, date_from, date_to, max_records=args.max_records
         )
@@ -199,14 +209,13 @@ def last_month_of(args: argparse.Namespace, as_of: datetime.date) -> datetime.da
     return as_of.replace(day=1) - datetime.timedelta(days=1)
 
 
-async def run_preventive_compliance(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_preventive_compliance(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     as_of = args.as_of or datetime.date.today()
     last_month = last_month_of(args, as_of)
     date_from, date_to = issued_period(last_month, args.months, as_of)
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         records = await fetch_preventive_work_orders(
             call_tool, config, date_from, date_to, max_records=args.max_records
         )
@@ -216,13 +225,12 @@ async def run_preventive_compliance(args: argparse.Namespace) -> int:
     return 0
 
 
-async def run_recurrence(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_recurrence(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     date_to = args.as_of or datetime.date.today()
     date_from = date_to - datetime.timedelta(days=args.days - 1)
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         records = await fetch_corrective_work_orders(
             call_tool, config, date_from, date_to, max_records=args.max_records
         )
@@ -232,14 +240,13 @@ async def run_recurrence(args: argparse.Namespace) -> int:
     return 0
 
 
-async def run_status_time(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_status_time(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     date_to = args.as_of or datetime.date.today()
     date_from = date_to - datetime.timedelta(days=args.days - 1)
     worktypes = split_codes(args.worktype)
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         changes = await fetch_completed_histories(
             call_tool, config, date_from, date_to, worktypes, max_records=args.max_records
         )
@@ -250,13 +257,12 @@ async def run_status_time(args: argparse.Namespace) -> int:
     return 0
 
 
-async def run_material(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_material(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     date_to = args.as_of or datetime.date.today()
     date_from = date_to - datetime.timedelta(days=args.days - 1)
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         transactions = await fetch_material_usage(
             call_tool, config, date_from, date_to, max_records=args.max_records
         )
@@ -271,14 +277,13 @@ async def run_material(args: argparse.Namespace) -> int:
     return 0
 
 
-async def run_reliability(args: argparse.Namespace) -> int:
-    settings = get_settings()
-    config = load_client_config(args.client or settings.tenant_id)
+async def run_reliability(args: argparse.Namespace, ctx: TenantContext) -> int:
+    config = ctx.config
     date_to = args.as_of or datetime.date.today()
     date_from = date_to - datetime.timedelta(days=args.days - 1)
     assetnums, locations = split_codes(args.asset), split_codes(args.location)
     start = time.perf_counter()
-    async with open_maximo_session(settings) as call_tool:
+    async with ctx.open_maximo() as call_tool:
         work_orders = await fetch_corrective_work_orders(
             call_tool,
             config,
@@ -317,7 +322,17 @@ def main(argv: list[str] | None = None) -> int:
         "material": run_material,
         "reliability": run_reliability,
     }
-    return asyncio.run(runners[args.analysis](args))
+
+    async def run() -> int:
+        settings = get_settings()
+        async with open_tenant_context(settings, args.tenant, args.user, args.client) as ctx:
+            return await runners[args.analysis](args, ctx)
+
+    try:
+        return asyncio.run(run())
+    except (TenantAccessError, TenantSetupError, DatabaseError, VaultError) as e:
+        print(f"Erro: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

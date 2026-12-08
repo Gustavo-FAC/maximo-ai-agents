@@ -10,8 +10,10 @@ Uso:
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from langchain_core.language_models import BaseChatModel
+from pydantic import SecretStr
 
 from maximo_agents.config.settings import Settings, get_settings
 
@@ -22,37 +24,64 @@ class LLMConfigError(ValueError):
     """Configuração de LLM inválida. A mensagem nunca contém segredos."""
 
 
-def _anthropic(settings: Settings) -> BaseChatModel:
+@dataclass(frozen=True)
+class LLMConfig:
+    """LLM de um cliente (cadastro do banco) ou do .env (desenvolvimento)."""
+
+    provider: str
+    model: str
+    api_key: SecretStr = SecretStr("")
+    base_url: str = ""
+    temperature: float | None = None
+    max_tokens: int = 4096
+    timeout_seconds: float = 120.0
+    # Onde a chave deveria estar, para a mensagem de erro (nunca o valor).
+    key_source: str = "ANTHROPIC_API_KEY no .env"
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "LLMConfig":
+        return cls(
+            provider=settings.llm_provider,
+            model=settings.llm_model,
+            api_key=settings.anthropic_api_key,
+            base_url=settings.llm_base_url,
+            temperature=settings.llm_temperature,
+            max_tokens=settings.llm_max_tokens,
+            timeout_seconds=settings.llm_timeout_seconds,
+        )
+
+
+def _anthropic(config: LLMConfig) -> BaseChatModel:
     from langchain_anthropic import ChatAnthropic
 
-    if not settings.anthropic_api_key.get_secret_value():
-        raise LLMConfigError("Preencha ANTHROPIC_API_KEY no .env para LLM_PROVIDER=anthropic.")
+    if not config.api_key.get_secret_value():
+        raise LLMConfigError(f"Preencha {config.key_source} para LLM_PROVIDER=anthropic.")
     optional = {}
-    if settings.llm_temperature is not None:
-        optional["temperature"] = settings.llm_temperature
+    if config.temperature is not None:
+        optional["temperature"] = config.temperature
     return ChatAnthropic(
-        model=settings.llm_model,
-        api_key=settings.anthropic_api_key,
-        max_tokens=settings.llm_max_tokens,
-        timeout=settings.llm_timeout_seconds,
+        model=config.model,
+        api_key=config.api_key,
+        max_tokens=config.max_tokens,
+        timeout=config.timeout_seconds,
         max_retries=2,
         **optional,
     )
 
 
-def _ollama(settings: Settings) -> BaseChatModel:
+def _ollama(config: LLMConfig) -> BaseChatModel:
     from langchain_ollama import ChatOllama
 
     return ChatOllama(
-        model=settings.llm_model,
-        base_url=settings.llm_base_url or DEFAULT_OLLAMA_URL,
-        temperature=settings.llm_temperature,
-        num_predict=settings.llm_max_tokens,
-        client_kwargs={"timeout": settings.llm_timeout_seconds},
+        model=config.model,
+        base_url=config.base_url or DEFAULT_OLLAMA_URL,
+        temperature=config.temperature,
+        num_predict=config.max_tokens,
+        client_kwargs={"timeout": config.timeout_seconds},
     )
 
 
-_BUILDERS: dict[str, Callable[[Settings], BaseChatModel]] = {
+_BUILDERS: dict[str, Callable[[LLMConfig], BaseChatModel]] = {
     "anthropic": _anthropic,
     "ollama": _ollama,
 }
@@ -60,14 +89,22 @@ _BUILDERS: dict[str, Callable[[Settings], BaseChatModel]] = {
 PROVIDERS = tuple(_BUILDERS)
 
 
-def create_chat_model(settings: Settings | None = None) -> BaseChatModel:
-    """Modelo de chat do provedor configurado (LLM_PROVIDER, LLM_MODEL)."""
-    settings = settings or get_settings()
-    provider = settings.llm_provider.strip().lower()
-    if provider not in _BUILDERS:
+def validate_llm(provider: str, model: str) -> str:
+    """Provedor normalizado; erro se provedor ou modelo forem inválidos."""
+    normalized = provider.strip().lower()
+    if normalized not in _BUILDERS:
         raise LLMConfigError(
-            f"LLM_PROVIDER inválido: '{settings.llm_provider}'. Use um de: {', '.join(PROVIDERS)}."
+            f"LLM_PROVIDER inválido: '{provider}'. Use um de: {', '.join(PROVIDERS)}."
         )
-    if not settings.llm_model.strip():
-        raise LLMConfigError("Preencha LLM_MODEL no .env.")
-    return _BUILDERS[provider](settings)
+    if not model.strip():
+        raise LLMConfigError("Preencha LLM_MODEL.")
+    return normalized
+
+
+def create_chat_model(source: Settings | LLMConfig | None = None) -> BaseChatModel:
+    """Modelo de chat do provedor configurado (do cliente ou de LLM_PROVIDER/LLM_MODEL)."""
+    if source is None:
+        source = get_settings()
+    config = source if isinstance(source, LLMConfig) else LLMConfig.from_settings(source)
+    provider = validate_llm(config.provider, config.model)
+    return _BUILDERS[provider](config)

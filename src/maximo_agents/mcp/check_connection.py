@@ -2,8 +2,13 @@
 
 Uso:
     uv run python -m maximo_agents.mcp.check_connection
+    uv run python -m maximo_agents.mcp.check_connection --tenant itambe --user gerente@x.com
+
+Sem argumentos: URL e chave do .env. Com --tenant/--user: URL do cadastro do cliente e
+chave do gerente no OCI Vault (confere banco, cofre e chave de uma vez).
 """
 
+import argparse
 import asyncio
 import sys
 
@@ -11,19 +16,26 @@ from mcp import ClientSession
 from mcp.client.streamable_http import create_mcp_http_client, streamable_http_client
 
 from maximo_agents.config.settings import get_settings
+from maximo_agents.tenancy.resolve import open_tenant_context
 
 
-async def main() -> int:
-    settings = get_settings()
-    if not settings.maximo_mcp_url or not settings.maximo_api_key.get_secret_value():
+async def main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m maximo_agents.mcp.check_connection")
+    parser.add_argument("--tenant", default=None)
+    parser.add_argument("--user", default=None, help="E-mail do gerente (com --tenant)")
+    args = parser.parse_args(argv)
+    async with open_tenant_context(get_settings(), args.tenant, args.user) as ctx:
+        url, api_key = ctx.maximo_url, ctx.maximo_key.get_secret_value()
+        tenant_id = ctx.tenant_id
+    if not url or not api_key:
         print("Preencha MAXIMO_MCP_URL e MAXIMO_API_KEY no arquivo .env")
         return 1
 
-    headers = {"apikey": settings.maximo_api_key.get_secret_value()}
-    print(f"Conectando ao MCP Server do tenant '{settings.tenant_id}'...")
+    headers = {"apikey": api_key}
+    print(f"Conectando ao MCP Server do tenant '{tenant_id}'...")
 
     async with create_mcp_http_client(headers=headers) as http_client:
-        async with streamable_http_client(settings.maximo_mcp_url, http_client=http_client) as (
+        async with streamable_http_client(url, http_client=http_client) as (
             read,
             write,
         ):
@@ -50,7 +62,7 @@ if __name__ == "__main__":
     # Console do Windows usa cp1252 por padrão e quebra os acentos
     sys.stdout.reconfigure(encoding="utf-8")
     try:
-        sys.exit(asyncio.run(main()))
+        sys.exit(asyncio.run(main(sys.argv[1:])))
     except Exception as erro:  # noqa: BLE001
         print(f"Falha na conexão com o MCP Server: {erro!r}")
         print("Verifique a URL da rota, a chave de API e o acesso de rede ao OpenShift.")

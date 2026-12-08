@@ -1,12 +1,20 @@
-"""Configurações da aplicação, lidas de variáveis de ambiente ou do arquivo .env."""
+"""Configurações da aplicação, lidas de variáveis de ambiente ou do arquivo .env.
+
+Dois modos:
+- Desenvolvimento (um cliente): TENANT_ID, MAXIMO_MCP_URL, MAXIMO_API_KEY e LLM_* do .env.
+- Multi-cliente: cadastro no Postgres (DATABASE_URL) e chaves no OCI Vault (OCI_*).
+"""
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+OCI_AUTH_MODES = ("config_file", "instance_principal")
 
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
+    # Chave da plataforma (Claude), usada pelos clientes sem chave própria de LLM.
     anthropic_api_key: SecretStr = SecretStr("")
     tenant_id: str = "itambe"
 
@@ -20,6 +28,22 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 120.0
     maximo_mcp_url: str = ""
     maximo_api_key: SecretStr = SecretStr("")
+
+    # Banco (multi-cliente). DATABASE_URL: papel da aplicação, sujeito a RLS.
+    # DATABASE_ADMIN_URL: papel dono das tabelas, só para migração e CLI de admin.
+    database_url: SecretStr = SecretStr("")
+    database_admin_url: SecretStr = SecretStr("")
+
+    # OCI Vault. config_file (máquina de dev, ~/.oci/config) ou instance_principal (VM).
+    oci_auth: str = "config_file"
+    oci_config_file: str = "~/.oci/config"
+    oci_config_profile: str = "DEFAULT"
+    # Só para criar ou trocar segredos (CLI de admin); a leitura usa o OCID do segredo.
+    oci_compartment_id: str = ""
+    oci_vault_id: str = ""
+    oci_key_id: str = ""
+    # Tempo que um segredo lido fica em memória (troca de chave vale após esse tempo).
+    secret_cache_seconds: int = 300
 
 
 def get_settings() -> Settings:

@@ -21,9 +21,10 @@ from mcp.server import Server
 from mcp.server.stdio import stdio_server
 
 from maximo_agents.agents.tools import ANALYSIS_TOOLS, CallTool, Toolbox
-from maximo_agents.analysis.config import ClientConfig, load_client_config
+from maximo_agents.analysis.config import ClientConfig
 from maximo_agents.config.settings import get_settings
-from maximo_agents.mcp.session import MaximoSessionError, open_maximo_session
+from maximo_agents.mcp.session import MaximoSessionError
+from maximo_agents.tenancy.context import context_from_settings
 
 SERVER_NAME = "analises"
 
@@ -64,9 +65,8 @@ def build_server(config: ClientConfig, open_session: OpenSession) -> Server:
 
 
 async def serve() -> None:
-    settings = get_settings()
-    config = load_client_config(settings.tenant_id)
-    server = build_server(config, lambda: open_maximo_session(settings))
+    ctx = context_from_settings(get_settings())
+    server = build_server(ctx.config, ctx.open_maximo)
     async with stdio_server() as (read, write):
         await server.run(read, write, server.create_initialization_options())
 
