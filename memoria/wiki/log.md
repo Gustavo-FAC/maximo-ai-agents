@@ -856,3 +856,16 @@ Conferido depois: `analysis backlog --tenant itambe` (7165 abertas, 26 s, igual 
 e `audit_events` com `script_queryworkorders`, só nomes dos argumentos, `ok`, ~330-390 ms.
 `MAXIMO_MCP_URL` e `MAXIMO_API_KEY` removidas do `.env` da VM (decisão do usuário); só
 modo `--tenant` lá; `check_connection --tenant itambe` ok (11 ferramentas).
+
+## [2026-12-08] código | Backup diário do Postgres no OCI Object Storage
+`db/backup.py` (`pg_dump -Fc`, senha por `PGPASSWORD`, envio com `if-none-match`),
+autenticação OCI em `config/oci.py`, timer systemd 03:15. Bucket `maximo-agents-backup`
+no compartimento do projeto, retenção 30 dias, VM só com OBJECT_CREATE/INSPECT. Tropeço:
+regra de ciclo de vida recusada com o bucket fora do compartimento. Validado na VM: envio,
+restauração num banco à parte (1 cliente, 1 gerente, 58 auditorias), timer ativo.
+Dependabot: 30 alertas do `filelock` (dev) resolvidos com 4.3.3 (`930757e`), PR #1 fechado.
+Páginas: [[multi-cliente]], [[vm-oci]], [[estado-do-projeto]].
+
+## [2026-12-08] sessão | Fim do dia: estado e pendências consolidados
+"Onde paramos" de [[estado-do-projeto]] com o que foi feito (multi-cliente e backup na VM,
+Dependabot) e lista única de pendências (produção, LLM, Maximo, consultor).

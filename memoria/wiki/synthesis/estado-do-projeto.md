@@ -11,7 +11,7 @@ updated: 2026-12-08
 
 Ler no início de cada sessão. Atualizar no fim.
 
-## Onde paramos (2026-12-08, tarde): multi-cliente ligado na VM
+## Onde paramos (2026-12-08, fim do dia): multi-cliente e backup ligados na VM
 
 - Commits `ef955d1` (código) e `dee2c34` (docs) na `main`.
 - **VM:** Postgres 18.7 (só 127.0.0.1), `bootstrap.sql`, senhas geradas sem eco direto
@@ -26,7 +26,40 @@ Ler no início de cada sessão. Atualizar no fim.
 - `maximo_user` corrigido por SQL (CLI não tem `user-update`; fazer se precisar de novo).
 - `MAXIMO_MCP_URL` e `MAXIMO_API_KEY` removidas do `.env` da VM (decisão do usuário):
   cadastro + Vault são a única fonte; `check_connection --tenant itambe` ok depois.
-- **Falta:** backup `pg_dump`, depois login do portal.
+- **Backup** (2026-12-08): `db/backup.py` + timer systemd diário, bucket
+  `maximo-agents-backup` (VM só cria objetos; retenção 30 dias); envio e restauração
+  conferidos na VM. 650 testes. Commit `6b08402`.
+- Dependabot: 30 alertas (todos `filelock` < 4.3.0, só dev via pre-commit) resolvidos com
+  `filelock` 4.3.3 (`930757e`); PR #1 fechado (base antiga do `uv.lock`). 0 alertas.
+- **Parou em:** backup validado; docs desta sessão na wiki e `CLAUDE.md`.
+
+### Pendências consolidadas (2026-12-08)
+
+**Produção / plataforma**
+1. Cadastrar os demais gerentes da Itambé (`user-add` + `user-set-maximo-key`, chave
+   criada por cada um no Maximo).
+2. Alerta de falha do backup (hoje só `journalctl` ou olhar o bucket).
+3. **Login do portal** (Argon2id, MFA TOTP, sessão) criando o `TenantContext` da sessão:
+   próximo passo grande.
+4. Limite diário de chamadas por cliente (hoje só concorrência).
+5. CLI `user-update` (hoje alterar `maximo_user` exige SQL).
+6. `~/.oci/config` na máquina de dev (só se for usar Vault/backup fora da VM).
+7. `.mcp.json` do Claude Code: `${MAXIMO_MCP_URL}` vem do ambiente do shell, não do
+   `.env` (MCP `maximo` falha ao abrir).
+
+**LLM**
+8. Conta da Anthropic sem crédito: rodar evals (`tests/evals/`) e o grafo real; LLM real
+   na VM.
+9. Decidir prompt caching no gateway e enxugar descrições das ferramentas
+   ([[teste-consumo-tokens]]).
+
+**Maximo / ferramentas**
+10. `QUERYINSPECTIONS`: Log Level `ERROR` no Maximo; decidir saída de `DORMANT_TOOLS`.
+11. Log Level `ERROR` nos demais scripts.
+
+**Consultor funcional:** perguntas abertas em [[perguntas-consultor]] (OS preventivas sem
+`pmnum`, PMs vencidas desde 2007, APROG fora do cumprimento, leitura de emitidas ×
+executadas, regra `Mel/Imp/Imi` → `Prio`).
 
 ## Onde paramos (2026-12-08, manhã): multi-cliente (código pronto)
 

@@ -215,7 +215,8 @@ páginas afetadas, índice e `memoria/wiki/log.md`.
    cumprimento de preventivas; perguntas do guia sem ferramenta; rodar `tests/evals/` com a chave do LLM).
 
 10. Multi-cliente: código pronto e ligado na VM (2026-12-08). Falta: demais gerentes
-    da Itambé, backup `pg_dump`. `.env` da VM sem chave nem URL do Maximo. Depois:
+    da Itambé. Backup diário no Object Storage (`db/backup.py`, timer systemd) desde
+    2026-12-08. `.env` da VM sem chave nem URL do Maximo. Depois:
     login do portal criando o `TenantContext` a partir da sessão.
 
 ## Referências

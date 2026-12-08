@@ -97,8 +97,32 @@ segredos acessíveis = chave mestra em outro compartimento (o console sugere o
 compartimento atual na criação). Diagnóstico: `get_vault`, `get_key` (endpoint de
 gerenciamento do vault) e `list_keys(compartimento)` com o instance principal.
 
+## Backup (ligado em 2026-12-08)
+
+- `uv run python -m maximo_agents.db.backup` (`db/backup.py`): `pg_dump -Fc` com o papel
+  dono (vê todos os clientes; senha por `PGPASSWORD`), envio ao bucket
+  `OCI_BACKUP_BUCKET` com a autenticação do Vault (`config/oci.py`). Nome
+  `postgres/maximo_agents-AAAAMMDDTHHMMSSZ.dump` (UTC), `if-none-match: *`. `--local DIR`
+  só gera o arquivo.
+- OCI: bucket privado `maximo-agents-backup` **no compartimento `maximo-agents`**, chave
+  da Oracle, regra de ciclo de vida "excluir após 30 dias" no prefixo `postgres/`.
+  Policy `maximo-agents-backup` (root):
+  ```
+  Allow dynamic-group maximo-agents-vm to manage objects in compartment maximo-agents where all {target.bucket.name = 'maximo-agents-backup', any {request.permission = 'OBJECT_CREATE', request.permission = 'OBJECT_INSPECT'}}
+  Allow service objectstorage-sa-saopaulo-1 to manage object-family in compartment maximo-agents
+  ```
+  A VM só cria objetos: não lê, não apaga, não sobrescreve (VM tomada não destrói backup).
+  A 2ª linha é do próprio serviço, exigida pela regra de ciclo de vida
+  (`InsufficientServicePermissions` com o bucket fora do compartimento).
+- systemd: `deploy/systemd/maximo-agents-backup.{service,timer}`, todo dia 03:15 (+ até
+  10 min), `Persistent=true`. Log: `journalctl -u maximo-agents-backup.service`.
+- Validado em 2026-12-08: 14 KB enviados (manual e pelo systemd); restauração num banco
+  à parte (`createdb ... maximo_agents_restore` + `pg_restore`) com 1 cliente, 1
+  gerente, 58 linhas de auditoria. Restaurar de verdade: baixar o objeto pelo console
+  (a VM não lê o bucket), `scp`, `pg_restore` (comandos no docstring de `db/backup.py`).
+- Sem alerta de falha ainda: conferir o log ou o bucket de vez em quando.
+
 ## Ainda não feito
 
 - Login/portal (Argon2id, MFA, sessão) cria o contexto a partir da sessão: próximo passo.
 - Limite de chamadas por dia/cliente (hoje só concorrência).
-- Backup `pg_dump` para Object Storage.

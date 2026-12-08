@@ -53,7 +53,8 @@ Criada em 2026-12-04 pelo usuário, no free tier (Always Free) da OCI.
 
 ## Cuidados
 
-- Backup: `pg_dump` para o Object Storage quando houver Postgres.
+- Backup diário do Postgres no Object Storage desde 2026-12-08 (timer systemd 03:15,
+  retenção 30 dias; ver [[multi-cliente]]).
 - VM única com vários clientes concentra risco: chaves no OCI Vault, nunca em disco;
   auditoria; logs sem dado de cliente nem segredo.
 
