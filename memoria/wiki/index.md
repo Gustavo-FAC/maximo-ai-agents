@@ -4,7 +4,7 @@ Catálogo de páginas. Atualizar a cada alteração.
 
 ## Síntese
 - [[estado-do-projeto]] – feito, pendente, próximo passo, riscos. **Ler primeiro.**
-- [[vm-oci]] – VM de produção na Oracle Cloud (2 OCPU, 12 GB, 50 GB, ARM), multi-cliente; acesso, cuidados e o que falta ligar ([[multi-cliente]]).
+- [[vm-oci]] – VM de produção na Oracle Cloud (2 OCPU, 12 GB, 50 GB, ARM), multi-cliente; acesso, cuidados; multi-cliente ligado em 2026-12-08 ([[multi-cliente]]).
 - [[teste-consumo-tokens]] – tokens e custo em US$ (Claude Code como LLM, 37 perguntas, 16 ferramentas): ~US$ 0,15/pergunta no Opus 5.5 sem cache; definições de ferramentas = ~85% da entrada.
 - [[ferramenta-inspecoes]] – `QUERYINSPECTIONS` (resultados e respostas de inspeção do MAS): evidências, desenho, riscos; instalado e validado via MCP em 2026-12-07 (filtro `inspformnum` ok).
 - [[ferramentas-maximo]] – plano dos automation scripts, o que fica em
@@ -34,7 +34,7 @@ Catálogo de páginas. Atualizar a cada alteração.
 ## Conceitos
 - [[multi-cliente]] – `TenantContext`, Postgres com RLS (`tenants`, `users`,
   `audit_events`), chaves no OCI Vault, CLI de admin, testes de isolamento; código
-  pronto em 2026-12-08, falta banco e Vault na OCI.
+  pronto e ligado na VM em 2026-12-08 (passos e erro do Vault).
 - [[assistente-geral-roteador]] – 2º agente: roteador com `handoff` para os
   especialistas, resposta direta sem dados, histórico só com perguntas e respostas finais. Teste simulado no Claude Code (9 perguntas) em 2026-11-13.
 - [[agente-sem-chave-de-api]] – 3 camadas para desenvolver o agente sem LLM por API:

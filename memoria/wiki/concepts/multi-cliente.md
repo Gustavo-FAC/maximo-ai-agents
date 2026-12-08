@@ -68,16 +68,34 @@ para o Vault. Rodar num terminal próprio.
 - `tests/unit/test_vault.py`, `test_tenancy.py` (27): cofre com cliente OCI falso,
   cache, allowlist/limite/auditoria da sessão, contexto `.env`, LLM por cliente.
 
-## Para ligar em produção (pendente, usuário)
+## Produção (ligada na VM em 2026-12-08)
 
-1. **Postgres na VM** (Ubuntu): instalar, rodar `bootstrap.sql`, senhas com
-   `\password`, `DATABASE_URL`/`DATABASE_ADMIN_URL` no `.env` da VM, `admin migrate`.
-2. **OCI Vault**: criar Vault e chave mestra (AES) no compartimento; dynamic group com a
-   VM; policies: `read secret-bundles` para a VM; `manage secret-family` + `use keys`
-   para quem grava (admin). Preencher `OCI_*` no `.env`.
-3. Cadastrar Itambé (`tenant-add`), gerente(s) (`user-add`) e chaves
-   (`user-set-maximo-key`); conferir com `check_connection --tenant itambe --user ...`.
+1. **Postgres 18.7** na VM (apt; escuta só 127.0.0.1):
+   `sudo -u postgres psql -v ON_ERROR_STOP=1 < src/maximo_agents/db/bootstrap.sql`;
+   senhas com `openssl rand -hex 24` em variáveis do shell, `ALTER ROLE ... PASSWORD`
+   via stdin e URLs anexadas ao `.env` por `printf` (nada na tela nem no histórico);
+   `admin migrate`.
+2. **OCI:** compartimento próprio `maximo-agents` (limite das policies, sem `where`);
+   vault (não "virtual private") e chave mestra HSM AES-256 **no mesmo compartimento**;
+   dynamic group `maximo-agents-vm` (`instance.id = '<OCID da VM>'`, domínio Default);
+   policy no root:
+   ```
+   Allow dynamic-group maximo-agents-vm to manage secret-family in compartment maximo-agents
+   Allow dynamic-group maximo-agents-vm to use vaults in compartment maximo-agents
+   Allow dynamic-group maximo-agents-vm to use keys in compartment maximo-agents
+   ```
+   A VM também grava segredos: o CLI de admin roda nela (banco só local). Criar segredo
+   pede `use vaults` (VAULT_CREATE_SECRET) e `use keys` (KEY_ENCRYPT).
+   `.env`: `OCI_AUTH=instance_principal`, `OCI_COMPARTMENT_ID`, `OCI_VAULT_ID`, `OCI_KEY_ID`.
+3. Itambé (`tenant-add itambe ... --llm-provider anthropic --llm-model
+   claude-sonnet-5-5`), gerente e chave cadastrados; `check_connection --tenant itambe
+   --user ...` lista as 11 ferramentas.
 4. Na máquina de dev, `config_file` precisa de `~/.oci/config` (não existe hoje).
+
+**Erro visto:** `Vault create failed (HTTP 404, NotAuthorizedOrNotFound)` com vault e
+segredos acessíveis = chave mestra em outro compartimento (o console sugere o
+compartimento atual na criação). Diagnóstico: `get_vault`, `get_key` (endpoint de
+gerenciamento do vault) e `list_keys(compartimento)` com o instance principal.
 
 ## Ainda não feito
 

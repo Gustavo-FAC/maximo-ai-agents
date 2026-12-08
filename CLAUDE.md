@@ -167,8 +167,9 @@ Cliente piloto: **Itambé Cimentos**.
   `python -m maximo_agents.tenancy.admin`), `db/` (`bootstrap.sql`, migração 0001,
   `SET LOCAL app.tenant_id`), `vault/` (OCI Vault, só OCID no banco). CLIs aceitam
   `--tenant X --user email`; sem eles, `.env` (dev). Testes de isolamento em
-  `tests/isolation/` (pedem `TEST_DATABASE_URL`/`TEST_DATABASE_ADMIN_URL`). Falta
-  Postgres e Vault na OCI. Ver `memoria/wiki/concepts/multi-cliente.md`.
+  `tests/isolation/` (pedem `TEST_DATABASE_URL`/`TEST_DATABASE_ADMIN_URL`). **Ligado na VM
+  em 2026-12-08** (Postgres 18 local, OCI Vault por instance principal, Itambé + 1
+  gerente; `check_connection --tenant itambe` ok). Ver `memoria/wiki/concepts/multi-cliente.md`.
 - Perguntas ao consultor (22, priorizadas) em `memoria/wiki/synthesis/perguntas-consultor.md`;
   1 a 14 respondidas em 2026-11-18 (homologação = cópia de produção de ~abr/2026;
   "setor" não existe; designação = mão de obra planejada; medida de emitidas ×
@@ -213,8 +214,8 @@ páginas afetadas, índice e `memoria/wiki/log.md`.
    (consultor: OS preventivas sem `pmnum` e PMs vencidas desde 2007; depois
    cumprimento de preventivas; perguntas do guia sem ferramenta; rodar `tests/evals/` com a chave do LLM).
 
-10. Multi-cliente: código pronto (2026-12-08). Ligar em produção: Postgres na VM,
-    Vault/chave/dynamic group/policies na OCI, cadastrar Itambé e gerentes. Depois:
+10. Multi-cliente: código pronto e ligado na VM (2026-12-08). Falta: demais gerentes
+    da Itambé, backup `pg_dump`. `.env` da VM sem chave nem URL do Maximo. Depois:
     login do portal criando o `TenantContext` a partir da sessão.
 
 ## Referências

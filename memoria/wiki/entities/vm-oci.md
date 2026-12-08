@@ -69,5 +69,8 @@ Criada em 2026-12-04 pelo usuário, no free tier (Always Free) da OCI.
 | Banco | Não existia | Postgres com RLS (`tenants`, `users`, `audit_events`) |
 | Uso | Sem limite | Concorrência por cliente; limite diário ainda não |
 
-**Falta na VM:** instalar Postgres + `bootstrap.sql`, criar Vault/chave/dynamic group/
-policies na OCI, `OCI_AUTH=instance_principal` e cadastrar a Itambé.
+**Ligado em 2026-12-08:** Postgres 18.7 local (127.0.0.1), migração 0001, OCI Vault com
+instance principal (compartimento `maximo-agents`), Itambé e 1 gerente cadastrados;
+`check_connection --tenant itambe` ok (11 ferramentas). Passos em [[multi-cliente]].
+`.env` da VM **sem** `MAXIMO_MCP_URL`/`MAXIMO_API_KEY` (2026-12-08, decisão do usuário):
+na VM só modo `--tenant`; sem ele o comando para pedindo as variáveis.

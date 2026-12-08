@@ -11,7 +11,24 @@ updated: 2026-12-08
 
 Ler no início de cada sessão. Atualizar no fim.
 
-## Onde paramos (2026-12-08): multi-cliente (código pronto, não commitado)
+## Onde paramos (2026-12-08, tarde): multi-cliente ligado na VM
+
+- Commits `ef955d1` (código) e `dee2c34` (docs) na `main`.
+- **VM:** Postgres 18.7 (só 127.0.0.1), `bootstrap.sql`, senhas geradas sem eco direto
+  no `.env`, migração 0001. **OCI:** compartimento `maximo-agents`, vault e chave HSM
+  AES nele, dynamic group `maximo-agents-vm`, policy no root, `OCI_AUTH=instance_principal`.
+- Itambé cadastrada (`anthropic`/`claude-sonnet-5-5`), 1 gerente (o usuário) com chave
+  no Vault; `check_connection --tenant itambe --user ...`: **11 ferramentas** via
+  cadastro + Vault. `analysis backlog --tenant itambe`: 7165 abertas em 26 s (igual ao
+  modo `.env`); `audit_events` grava ferramenta, nomes dos argumentos, ok e duração.
+- Tropeço: chave mestra criada fora do compartimento do vault → `HTTP 404
+  NotAuthorizedOrNotFound` ao gravar; recriada no `maximo-agents`.
+- `maximo_user` corrigido por SQL (CLI não tem `user-update`; fazer se precisar de novo).
+- `MAXIMO_MCP_URL` e `MAXIMO_API_KEY` removidas do `.env` da VM (decisão do usuário):
+  cadastro + Vault são a única fonte; `check_connection --tenant itambe` ok depois.
+- **Falta:** backup `pg_dump`, depois login do portal.
+
+## Onde paramos (2026-12-08, manhã): multi-cliente (código pronto)
 
 - Decisão do usuário: camada de cliente + **Postgres com RLS** + **OCI Vault já**.
   Detalhes em [[multi-cliente]].

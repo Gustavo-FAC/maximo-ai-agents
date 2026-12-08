@@ -844,3 +844,15 @@ migração 0001, RLS), `vault/`, CLI de admin; sessão do Maximo com limite e au
 LLM por cliente; `--tenant/--user` nas CLIs. 637 testes (23 de isolamento em Postgres
 temporário). Nova página [[multi-cliente]]; atualizadas [[vm-oci]],
 [[estado-do-projeto]] e índice. Não commitado.
+
+## [2026-12-08] operação | Multi-cliente ligado na VM (Postgres + OCI Vault)
+Postgres 18.7 na VM (só 127.0.0.1), bootstrap, senhas sem eco direto no `.env`, migração
+0001. OCI: compartimento `maximo-agents`, vault, chave HSM AES, dynamic group, policy
+(`manage secret-family`, `use vaults`, `use keys`), `OCI_AUTH=instance_principal`.
+404 `NotAuthorizedOrNotFound` ao gravar: chave mestra fora do compartimento; recriada.
+Itambé + 1 gerente cadastrados; `check_connection --tenant itambe`: 11 ferramentas.
+Páginas: [[multi-cliente]], [[vm-oci]], [[estado-do-projeto]].
+Conferido depois: `analysis backlog --tenant itambe` (7165 abertas, 26 s, igual ao `.env`)
+e `audit_events` com `script_queryworkorders`, só nomes dos argumentos, `ok`, ~330-390 ms.
+`MAXIMO_MCP_URL` e `MAXIMO_API_KEY` removidas do `.env` da VM (decisão do usuário); só
+modo `--tenant` lá; `check_connection --tenant itambe` ok (11 ferramentas).
