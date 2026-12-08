@@ -4,7 +4,7 @@ type: entity
 sources: []
 related: [[estado-do-projeto]], [[chave-api-por-usuario]], [[mas-mcp-server]], [[teste-consumo-tokens]]
 created: 2026-12-04
-updated: 2026-12-04
+updated: 2026-12-08
 ---
 
 # VM na Oracle Cloud (OCI)
@@ -57,17 +57,17 @@ Criada em 2026-12-04 pelo usuário, no free tier (Always Free) da OCI.
 - VM única com vários clientes concentra risco: chaves no OCI Vault, nunca em disco;
   auditoria; logs sem dado de cliente nem segredo.
 
-## Pendente para multi-cliente (antes do 2º cliente)
+## Multi-cliente (código pronto em 2026-12-08, ver [[multi-cliente]])
 
-Hoje o código é de um cliente só (`TENANT_ID`, `MAXIMO_MCP_URL`, `MAXIMO_API_KEY` no
-`.env`; serve só para desenvolvimento).
-
-| Item | Hoje | Multi-cliente |
+| Item | Antes | Agora (código) |
 |---|---|---|
-| Cliente atual | `TENANT_ID` do `.env` | Da sessão do gerente, nunca de parâmetro |
-| URL do MCP | `.env` | Cadastro por cliente no banco |
-| Chave do Maximo | `.env` | Por gerente, no OCI Vault ([[chave-api-por-usuario]]) |
-| Regras de análise | `analysis/clients/itambe.toml` | Carregar pelo cliente da sessão |
-| LLM | Global | Por cliente (Claude ou LLM do cliente) |
-| Banco | Não existe | Postgres com `tenant_id` e Row-Level Security |
-| Uso | Sem limite | Concorrência e chamadas limitadas por cliente |
+| Cliente atual | `TENANT_ID` do `.env` | `TenantContext` do cadastro (portal: da sessão) |
+| URL do MCP | `.env` | Tabela `tenants` |
+| Chave do Maximo | `.env` | Por gerente, OCID em `users`, valor no OCI Vault |
+| Regras de análise | `itambe.toml` fixo | `analysis_profile` do cliente |
+| LLM | Global | Por cliente (chave própria no Vault ou da plataforma) |
+| Banco | Não existia | Postgres com RLS (`tenants`, `users`, `audit_events`) |
+| Uso | Sem limite | Concorrência por cliente; limite diário ainda não |
+
+**Falta na VM:** instalar Postgres + `bootstrap.sql`, criar Vault/chave/dynamic group/
+policies na OCI, `OCI_AUTH=instance_principal` e cadastrar a Itambé.

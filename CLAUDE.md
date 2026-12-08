@@ -162,6 +162,13 @@ Cliente piloto: **Itambé Cimentos**.
   Inspections) **funcionando via MCP** desde 2026-12-07 (filtro `inspformnum` validado no mesmo dia); fora dos agentes
   (`DORMANT_TOOLS`). Rotas INSP da Itambé só em teste. Ver
   `memoria/wiki/synthesis/ferramenta-inspecoes.md`.
+- **Multi-cliente** (código desde 2026-12-08, decisão do usuário: Postgres com RLS + OCI
+  Vault já): `tenancy/` (`TenantContext`, `TenantResolver`, CLI de admin
+  `python -m maximo_agents.tenancy.admin`), `db/` (`bootstrap.sql`, migração 0001,
+  `SET LOCAL app.tenant_id`), `vault/` (OCI Vault, só OCID no banco). CLIs aceitam
+  `--tenant X --user email`; sem eles, `.env` (dev). Testes de isolamento em
+  `tests/isolation/` (pedem `TEST_DATABASE_URL`/`TEST_DATABASE_ADMIN_URL`). Falta
+  Postgres e Vault na OCI. Ver `memoria/wiki/concepts/multi-cliente.md`.
 - Perguntas ao consultor (22, priorizadas) em `memoria/wiki/synthesis/perguntas-consultor.md`;
   1 a 14 respondidas em 2026-11-18 (homologação = cópia de produção de ~abr/2026;
   "setor" não existe; designação = mão de obra planejada; medida de emitidas ×
@@ -205,6 +212,10 @@ páginas afetadas, índice e `memoria/wiki/log.md`.
    e ordem:** seção "Onde paramos" de `memoria/wiki/synthesis/estado-do-projeto.md`
    (consultor: OS preventivas sem `pmnum` e PMs vencidas desde 2007; depois
    cumprimento de preventivas; perguntas do guia sem ferramenta; rodar `tests/evals/` com a chave do LLM).
+
+10. Multi-cliente: código pronto (2026-12-08). Ligar em produção: Postgres na VM,
+    Vault/chave/dynamic group/policies na OCI, cadastrar Itambé e gerentes. Depois:
+    login do portal criando o `TenantContext` a partir da sessão.
 
 ## Referências
 

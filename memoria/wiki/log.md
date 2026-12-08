@@ -837,3 +837,10 @@ Página: [[estado-do-projeto]], [[ferramenta-inspecoes]].
 49 itens não conformes, 42 OS de acompanhamento. `actionrequired` não serve para contar
 não conformidade (cai em campos de acompanhamento); usar Estado = "Não conforme".
 Perguntas de acompanhamento explicam `Mel/Imp/Imi/Prio`. Página: [[ferramenta-inspecoes]].
+
+## [2026-12-08] código | Multi-cliente: Postgres com RLS, OCI Vault e contexto do cliente
+Decisão do usuário: camada + banco + Vault já. Criados `tenancy/`, `db/` (bootstrap,
+migração 0001, RLS), `vault/`, CLI de admin; sessão do Maximo com limite e auditoria;
+LLM por cliente; `--tenant/--user` nas CLIs. 637 testes (23 de isolamento em Postgres
+temporário). Nova página [[multi-cliente]]; atualizadas [[vm-oci]],
+[[estado-do-projeto]] e índice. Não commitado.

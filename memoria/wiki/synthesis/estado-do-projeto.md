@@ -4,12 +4,29 @@ type: synthesis
 sources: []
 related: [[mas-mcp-server]], [[allowlist-somente-leitura]], [[automation-scripts-como-ferramentas]], [[chave-api-por-usuario]], [[doc-mcp-server]], [[guia-automation-scripts]]
 created: 2026-10-21
-updated: 2026-12-04
+updated: 2026-12-08
 ---
 
 # Estado do projeto
 
 Ler no início de cada sessão. Atualizar no fim.
+
+## Onde paramos (2026-12-08): multi-cliente (código pronto, não commitado)
+
+- Decisão do usuário: camada de cliente + **Postgres com RLS** + **OCI Vault já**.
+  Detalhes em [[multi-cliente]].
+- Feito: `TenantContext`/`TenantResolver` (`tenancy/`), banco (`db/`: bootstrap,
+  migração 0001, pool com `SET LOCAL app.tenant_id`), cofre (`vault/`: OCI Vault +
+  cache), sessão do Maximo com limite por cliente e auditoria (só nomes dos argumentos),
+  LLM por cliente (`LLMConfig`), CLI de admin (`tenancy.admin`), `--tenant/--user` nas
+  CLIs `analysis`, `evals` e `check_connection`. Modo `.env` inalterado (dev).
+- Testes: **637 passam** (23 de isolamento em Postgres real temporário, 27 de unidade
+  novos). Modo `.env` conferido com o Maximo real (`check_connection` 11 ferramentas,
+  `reliability --asset MOI0001`).
+- **Pendente (usuário):** Postgres na VM; Vault, chave, dynamic group e policies na OCI;
+  `~/.oci/config` na máquina de dev; cadastrar Itambé e gerentes; commitar.
+- MCP `maximo` do Claude Code falhou ao abrir (2026-12-08): `.mcp.json` usa
+  `${MAXIMO_MCP_URL}` do ambiente do shell, não do `.env`.
 
 ## Onde paramos (2026-12-07): ferramenta de inspeções (análise)
 
