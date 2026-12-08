@@ -1,0 +1,22 @@
+# Backup diário do Postgres para o OCI Object Storage (python -m maximo_agents.db.backup).
+# Instalar na VM:
+#   sudo cp deploy/systemd/maximo-agents-backup.* /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now maximo-agents-backup.timer
+# Rodar agora / ver o log:
+#   sudo systemctl start maximo-agents-backup.service
+#   journalctl -u maximo-agents-backup.service -n 20
+[Unit]
+Description=Maximo Agents: backup do Postgres para o OCI Object Storage
+After=postgresql.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/maximo-ai-agents
+# --no-sync: o backup não altera o ambiente; quem atualiza é o git pull + uv sync.
+ExecStart=/home/ubuntu/.local/bin/uv run --no-sync python -m maximo_agents.db.backup
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

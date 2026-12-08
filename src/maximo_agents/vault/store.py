@@ -8,19 +8,20 @@ Autenticação (OCI_AUTH):
 - ``instance_principal``: a própria VM, via dynamic group e policy (produção).
 
 Permissões mínimas: a aplicação precisa de ``read secret-bundles``; criar e trocar
-segredos (CLI de admin) precisa de ``manage secret-family`` e ``use keys``.
+segredos (CLI de admin) precisa de ``manage secret-family``, ``use vaults`` e
+``use keys``, com a chave mestra no compartimento das policies.
 """
 
 import asyncio
 import base64
 import itertools
-import os
 import time
 from collections.abc import Callable
 from typing import Protocol
 
 from pydantic import SecretStr
 
+from maximo_agents.config.oci import OciConfigError, oci_client_kwargs
 from maximo_agents.config.settings import OCI_AUTH_MODES, Settings
 
 OCID_PREFIX = "ocid1.vaultsecret."
@@ -116,20 +117,10 @@ class OciVaultStore:
         self._clients: dict[str, object] = {}
 
     def _client_kwargs(self) -> dict:
-        import oci
-
-        if self._settings.oci_auth == "instance_principal":
-            signer = oci.auth.signers.InstancePrincipalsSecurityTokenSigner()
-            return {"config": {"region": signer.region}, "signer": signer}
-        path = os.path.expanduser(self._settings.oci_config_file)
         try:
-            config = oci.config.from_file(path, self._settings.oci_config_profile)
-            oci.config.validate_config(config)
-        except Exception as e:  # sem detalhe: o arquivo tem caminho da chave privada
-            raise VaultError(
-                f"Invalid OCI config (profile {self._settings.oci_config_profile})."
-            ) from e
-        return {"config": config}
+            return oci_client_kwargs(self._settings)
+        except OciConfigError as e:
+            raise VaultError(str(e)) from e
 
     def _client(self, kind: str):
         if kind not in self._clients:

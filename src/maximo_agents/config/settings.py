@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     oci_key_id: str = ""
     # Tempo que um segredo lido fica em memória (troca de chave vale após esse tempo).
     secret_cache_seconds: int = 300
+    # Bucket do Object Storage para o backup do banco (python -m maximo_agents.db.backup).
+    oci_backup_bucket: str = ""
 
 
 def get_settings() -> Settings:

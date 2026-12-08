@@ -1,0 +1,12 @@
+# Todo dia às 03:15 (fuso da VM, America/Sao_Paulo). Persistent: se a VM estava
+# desligada no horário, roda ao ligar.
+[Unit]
+Description=Maximo Agents: backup diário do Postgres
+
+[Timer]
+OnCalendar=*-*-* 03:15:00
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
